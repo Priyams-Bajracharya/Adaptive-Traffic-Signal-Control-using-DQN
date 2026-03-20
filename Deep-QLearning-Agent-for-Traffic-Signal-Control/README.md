@@ -37,7 +37,6 @@ When the training ends, the results will be stored in "*./model/model_x/*" where
 
 Now you can finally test the trained agent. To do so, you have to run the file **testing_main.py**. The test involves a single episode of simulation, and the results of the test will be stored in "*./model/model_x/test/*" where *x* is the number of the model that you specified to test. The number of the model to test and other useful parameters are contained in the file **testing_settings.ini**.
 
-**Training time:** ~27 seconds per episode, 45min for 100 episodes, on a computer equipped with i7-3770K, 8GB RAM, NVIDIA GTX 970, SSD.
 
 ## The code structure
 
@@ -98,43 +97,6 @@ The settings used during the testing and contained in the file **testing_setting
 
 **Traffic generation**: For every episode, 1000 cars are created. The car arrival timing is defined according to a Weibull distribution with shape 2 (a rapid increase of arrival until the mid-episode, then slow decreasing). 75% of vehicles spawned will go straight, 25% will turn left or right. Every vehicle has the same probability of being spawned at the beginning of every arm. In every episode, the cars are randomly generated, so it is impossible to have two equivalent episodes regarding the vehicle's arrival layout.
 
-**Agent ( Traffic Signal Control System - TLCS)**:
-- **State**: discretization of oncoming lanes into presence cells, which identify the presence or absence of at least 1 vehicle inside them. There are 20 cells per arm. 10 of them are placed along the left-most lane while the other 10 are placed in the other three lanes. 80 cells in the whole intersection.
-- **Action**: choice of the traffic light phase from 4 possible predetermined phases, described below. Every phase has a duration of 10 seconds. When the phase changes, a yellow phase of 4 seconds is activated.
-  - North-South Advance: green for lanes in the north and south arm dedicated to turning right or going straight.
-  - North-South Left Advance: green for lanes in the north and south arm dedicated to turning left. 
-  - East-West Advance: green for lanes in the east and west arm dedicated to turning right or going straight.
-  - East-West Left Advance: green for lanes in the east and west arm dedicated to turning left. 
-- **Reward**: change in *cumulative waiting time* between actions, where the waiting time of a car is the number of seconds spent with speed=0 since the spawn; *cumulative* means that every waiting time of every car located in an incoming lane is summed. When a car leaves an oncoming lane (i.e. crossed the intersection), its waiting time is no longer counted. Therefore this translates to a positive reward for the agent.
-- **Learning mechanism**: the agent make use of the Q-learning equation *Q(s,a) = reward + gamma • max Q'(s',a')* to update the action values and a deep neural network to learn the state-action function. The neural network is fully connected with 80 neurons as input (the state), 5 hidden layers of 400 neurons each, and the output layers with 4 neurons representing the 4 possible actions. Also, an experience replay mechanism is implemented: the experience of the agent is stored in a memory and, at the end of each episode, multiple batches of randomized samples are extracted from the memory and used to train the neural network, once the action values have been updated with the Q-learning equation.
 
-## *Changelog - New version, updated on 12 Jan 2020*
 
-- *Each training result is now stored in a folder structure, with each result being numbered with an increasing integer.*
-- *New Test Mode: test the model versions you created by running a test episode with comparable results.*
-- *Enabled a dynamic creation of the model by specifying, for each training, the width and the depth of the feedforward neural network that will be used.*
-- *The neural network training is now executed at the end of each episode, instead of during the episode. This improves the overall speed of the algorithm.*
-- *The code for the neural network is now written using Keras and Tensorflow 2.0.*
-- *Added a settings file (.ini) for both training and testing.*
-- *Added a minimum number of samples required into the memory to begin training.*
-- *Improved code readability.*
-
-## Author
-
-* **Andrea Vidali** - *University of Milano-Bicocca*
-
-If you need further information about the algorithm, I suggest you open an issue on the issues page.
-
-## License
-
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details
-
-## Buy me a coffee!
-
-Hi 👋 My name is Andrea.
-
-If this repo helped you in some way and you want to say thanks, consider buying me a coffee!
-
-<a href="https://www.buymeacoffee.com/andreavidali" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/default-orange.png" alt="Buy Me A Coffee" height="41" width="174"></a>
- 
 
